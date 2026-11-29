@@ -4,6 +4,13 @@
 # Default sandbox rules; once present, the user's edits win.
 [ -f "$HOME/.claude/CLAUDE.md" ] ||
   install -D -m 644 /usr/local/share/claude-sandbox/CLAUDE.md "$HOME/.claude/CLAUDE.md"
+# Claude Code's offer of its fullscreen renderer would hold the autostart loop below,
+# with no one at the terminal, until answered. A tui setting ends the offer; "default"
+# keeps the renderer as it is. One set by the user stays.
+s=$HOME/.claude/settings.json
+if [ -s "$s" ] && ! jq -e 'has("tui")' "$s" >/dev/null 2>&1; then
+  if jq '.tui = "default"' "$s" >"$s.tmp"; then mv "$s.tmp" "$s"; else rm -f "$s.tmp"; fi
+fi
 # Daily archive of memory/transcripts into /backup (becomes a child of the
 # "sleep infinity" below; host-access.sh recognises it by that).
 /usr/local/bin/sandbox-backup &
