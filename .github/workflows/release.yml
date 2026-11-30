@@ -55,7 +55,9 @@ jobs:
         with:
           context: build
           platforms: linux/amd64
-          push: true
+          # Docker media types: Unraid's update check doesn't accept an OCI manifest
+          # (ghcr answers 404, the Docker tab shows "not available")
+          outputs: type=registry,oci-mediatypes=false
           provenance: false
           sbom: false
           tags: ${{ steps.meta.outputs.tags }}
