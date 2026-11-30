@@ -77,11 +77,9 @@ docker run --rm --entrypoint cat "$(docker inspect -f '{{.Image}}' $C)" \
 
 ## Installation
 
-### Via Community Applications (coming soon)
+### Via Community Applications
 
-1. Install the **Community Applications** plugin
-2. Search for **unbox-sandbox**
-3. Click Install
+Search for **unbox-sandbox** and click Install.
 
 For more than one sandbox, give each its own name, the same `--hostname` in *Extra Parameters* and its own folders.
 

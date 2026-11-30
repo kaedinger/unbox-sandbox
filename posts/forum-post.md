@@ -15,8 +15,6 @@ The README has the details: how it works, first start, host access, configuratio
 
 ### Installation
 
-**Not out yet:** the template isn't in Community Applications yet. This post will be updated once it is.
-
 **Via Community Applications:** search for **unbox-sandbox** and click Install. Then, once, in the container's console:
 
 ```
@@ -36,4 +34,4 @@ and restart the container. The sandbox then shows up under its name at claude.ai
 
 The sandbox was built so Claude Code could work on Unraid plugins unattended, on the server it develops for, without being able to touch anything else on it. It was designed and written with Claude Code, and tested on my own server.
 
-<sub>Current version when this post was written: 2026.11.28.45982</sub>
+<sub>Current version when this post was written: 2026.11.30.47014</sub>
