@@ -2,7 +2,7 @@
 
 A container in which Claude Code works unattended, without permission prompts, while the LAN and the Unraid server stay out of its reach. On every start, it firewalls itself against the LAN (the internet stays open), drops the capability to change those rules, and only then starts Claude as an unprivileged user, in bypass mode, with Remote Control. There's no root and no sudo inside.
 
-It runs on its own from the Docker tab. Its companion is Unbox (coming soon), a plugin that creates and manages several sandboxes and gives a single sandbox root access to the server on demand, with every action approved in Remote Control.
+It runs on its own from the Docker tab. Its companion is [Unbox](https://forums.unraid.net/topic/201489-plugin-unbox-a-sandboxed-claude-code-for-unraid/), a plugin that creates and manages several sandboxes and gives a single sandbox root access to the server on demand, with every action approved in Remote Control.
 
 ### Links
 
@@ -15,15 +15,11 @@ The README has the details: how it works, first start, host access, configuratio
 
 ### Installation
 
-**Via Community Applications:** search for **unbox-sandbox** and click Install. Then, once, in the container's console:
+**With [Unbox](https://forums.unraid.net/topic/201489-plugin-unbox-a-sandboxed-claude-code-for-unraid/) (recommended):** install Unbox, add a sandbox, click **Install Claude** in its row. Unbox downloads the image and creates the container, which then shows up on the Docker tab like any other.
 
-```
-su claude -c 'curl -fsSL https://claude.ai/install.sh | bash'
-su claude -c '~/.local/bin/claude --dangerously-skip-permissions'   # log in, accept the warning, /exit
-su claude -c 'touch ~/.autostart'
-```
+**Via Community Applications:** search for **unbox-sandbox** and click Install. Without Unbox, Claude Code is then installed once from the container's console: three commands, see [First start](https://github.com/kaedinger/unbox-sandbox#first-start) in the README.
 
-and restart the container. The sandbox then shows up under its name at claude.ai/code.
+Either way, the sandbox then shows up under its name at claude.ai/code.
 
 ### Requirements
 

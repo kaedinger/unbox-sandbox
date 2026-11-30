@@ -2,7 +2,7 @@
 
 A container in which Claude Code works unattended, without permission prompts, while the LAN and the Unraid server stay out of its reach. On every start, the container firewalls itself against the LAN, drops the capability to change those rules, and only then starts Claude as an unprivileged user.
 
-The image runs on its own, from the Docker tab. Its companion is Unbox (coming soon), a plugin that creates and manages several of these sandboxes and switches host access per sandbox.
+The image runs on its own, from the Docker tab. Its companion is [Unbox](https://github.com/kaedinger/unbox), a plugin that creates and manages several of these sandboxes and switches host access per sandbox.
 
 <p align="center">
   <img src="images/header.png" alt="unbox-sandbox banner" />
@@ -77,15 +77,15 @@ docker run --rm --entrypoint cat "$(docker inspect -f '{{.Image}}' $C)" \
 
 ## Installation
 
+### With [Unbox](https://github.com/kaedinger/unbox) (recommended)
+
+Install Unbox, choose a share, add a sandbox, click *Install Claude*. Unbox creates the container from a Docker template, so it shows up on the Docker tab like any other.
+
 ### Via Community Applications
 
 Search for **unbox-sandbox** and click Install.
 
 For more than one sandbox, give each its own name, the same `--hostname` in *Extra Parameters* and its own folders.
-
-### With Unbox (coming soon)
-
-Install Unbox, choose a share, add a sandbox, click *Install Claude*. Unbox creates the container from a Docker template, so it shows up on the Docker tab like any other.
 
 ### Manual
 
