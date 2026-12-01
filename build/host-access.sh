@@ -43,7 +43,7 @@ SBHOME=$(docker inspect -f \
 # is often taken by something else, e.g. a Git server's SSH). awk reads to the end:
 # exiting early would SIGPIPE the writer, and pipefail would end the script.
 HOST=${HOST:-$(ip -4 route get 1.1.1.1 | awk '!h { for (i = 1; i < NF; i++) if ($i == "src") { h = $(i + 1); print h; break } }')}
-PORT=${PORT:-$(sshd -T 2>/dev/null | awk '$1 == "port" && !p { print $2; p = 1 }')}
+PORT=${PORT:-$(sshd -T 2>/dev/null | awk 'tolower($1) == "port" && !p { print $2; p = 1 }')}
 [ -n "$HOST" ] && [ -n "$PORT" ] || { echo "could not detect HOST/PORT; set them in the env" >&2; exit 1; }
 MARK="$NAME-host-access"
 RULE=(-d "$HOST" -p tcp --dport "$PORT" -m comment --comment "$MARK" -j ACCEPT)
