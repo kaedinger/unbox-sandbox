@@ -15,7 +15,11 @@ The README has the details: how it works, first start, host access, configuratio
 
 ### Screenshots
 
+Inside the sandbox: the LAN is blocked, the internet is open, no root, no sudo:
+
 ![Inside the sandbox: LAN blocked, internet open, no root](https://raw.githubusercontent.com/kaedinger/unbox-sandbox/main/images/scr_terminal.png)
+
+Claude Code in the sandbox, in bypass mode, explaining its own rules:
 
 ![Claude Code in the sandbox, in bypass mode](https://raw.githubusercontent.com/kaedinger/unbox-sandbox/main/images/scr_claude.png)
 
