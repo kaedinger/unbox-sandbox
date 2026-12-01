@@ -13,6 +13,12 @@ It runs on its own from the Docker tab. Its companion is [Unbox](https://forums.
 
 The README has the details: how it works, first start, host access, configuration.
 
+### Screenshots
+
+![Inside the sandbox: LAN blocked, internet open, no root](https://raw.githubusercontent.com/kaedinger/unbox-sandbox/main/images/scr_terminal.png)
+
+![Claude Code in the sandbox, in bypass mode](https://raw.githubusercontent.com/kaedinger/unbox-sandbox/main/images/scr_claude.png)
+
 ### Installation
 
 **With [Unbox](https://forums.unraid.net/topic/201489-plugin-unbox-a-sandboxed-claude-code-for-unraid/) (recommended):** install Unbox, add a sandbox, click **Install Claude** in its row. Unbox downloads the image and creates the container, which then shows up on the Docker tab like any other.
