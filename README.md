@@ -43,7 +43,7 @@ On the first start, a default rules file (`~/.claude/CLAUDE.md`) goes into the e
 
 ### Restarts
 
-Claude restarts on its own 30 seconds after it exits. With `SANDBOX_CONTINUE=yes` (default), it continues the last conversation after a restart (container restart, image update, reboot, crash), if there is one. A continued conversation that ends within 30 seconds is followed by a new one, so a broken conversation can't keep Claude from coming up.
+Claude restarts on its own 30 seconds after it exits. With `SANDBOX_CONTINUE=yes` (default), it continues the conversation it was in after a restart (container restart, image update, reboot, crash), also one picked with `/resume`. A continued conversation that ends within 30 seconds is followed by a new one, so a broken conversation can't keep Claude from coming up.
 
 ### Host access
 
