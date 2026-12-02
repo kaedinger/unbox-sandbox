@@ -2,7 +2,7 @@
 
 A container in which Claude Code works unattended, without permission prompts, while the LAN and the Unraid server stay out of its reach. On every start, it firewalls itself against the LAN (the internet stays open), drops the capability to change those rules, and only then starts Claude as an unprivileged user, in bypass mode, with Remote Control. There's no root and no sudo inside.
 
-It runs on its own from the Docker tab. Its companion is [Unbox](https://forums.unraid.net/topic/201489-plugin-unbox-a-sandboxed-claude-code-for-unraid/), a plugin that creates and manages several sandboxes and gives a single sandbox root access to the server on demand, with every action approved in Remote Control.
+**You don't need to install this container yourself:** [Unbox](https://forums.unraid.net/topic/201489-plugin-unbox-a-sandboxed-claude-code-for-unraid/), a plugin, creates and manages these sandboxes for you and switches host access per sandbox. The container also runs on its own from the Docker tab.
 
 ### Links
 
