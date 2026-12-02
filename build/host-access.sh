@@ -18,10 +18,10 @@
 # Unraid UI (Users > root > SSH authorized keys); this script never edits
 # authorized_keys.
 #
-# While host access is on, Claude runs with prompts: "on" writes managed settings
-# that disable bypass and auto mode, restarts Claude (see restart_claude; the
+# While host access is on, Claude runs with prompts: "on" adds settings that disable
+# bypass and auto mode to the managed settings, restarts Claude (see restart_claude; the
 # container keeps running and the conversation continues) and only then opens the
-# firewall. "off" closes the firewall, removes the settings and restarts Claude the
+# firewall. "off" closes the firewall, removes them again and restarts Claude the
 # same way, back in bypass mode.
 #
 # Nothing here executes binaries from the sandbox container itself (Claude could
@@ -48,6 +48,7 @@ PORT=${PORT:-$(sshd -T 2>/dev/null | awk 'tolower($1) == "port" && !p { print $2
 MARK="$NAME-host-access"
 RULE=(-d "$HOST" -p tcp --dport "$PORT" -m comment --comment "$MARK" -j ACCEPT)
 MANAGED=/etc/claude-code/managed-settings.json
+BASE=/usr/local/share/claude-sandbox/managed-settings.json
 PROMPTS_ON='{"permissions":{"disableBypassPermissionsMode":"disable","disableAutoMode":"disable","defaultMode":"default"}}'
 
 img=$(docker inspect -f '{{.Image}}' "$NAME")
@@ -59,9 +60,13 @@ in_home() {
   docker run --rm -i --network none --cap-drop ALL -u 99:100 \
     -v "$SBHOME:/home/claude" -e HOME=/home/claude --entrypoint bash "$img" -c "$@"
 }
+# Managed settings = the image's own (the SessionStart hook, see start.sh) plus $1,
+# merged by jq in a fresh container from the image.
 set_managed() {
-  local f; f=$(mktemp); printf '%s\n' "$1" > "$f"; chmod 644 "$f"
-  docker cp "$f" "$NAME:$MANAGED"; rm -f "$f"
+  local f; f=$(mktemp)
+  docker run --rm --network none --cap-drop ALL --entrypoint jq "$img" ". * $1" "$BASE" > "$f" ||
+    { rm -f "$f"; return 1; }
+  chmod 644 "$f"; docker cp "$f" "$NAME:$MANAGED"; rm -f "$f"
 }
 # Restart Claude in the new permission mode without restarting the container.
 # While ~/.switching exists, the autostart loop (build/start.sh) holds Claude back;

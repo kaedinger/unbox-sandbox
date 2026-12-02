@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$SANDBOX_MAIN\" = 1 ] || exit 0; id=$(jq -r '.session_id // empty'); case $id in ''|*[!0-9a-f-]*) exit 0 ;; esac; printf '%s\\n' \"$id\" > ~/.last-session.tmp && mv -f ~/.last-session.tmp ~/.last-session; exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}

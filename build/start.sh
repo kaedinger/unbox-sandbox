@@ -19,6 +19,12 @@ if [ -f "$HOME/.autostart" ] && command -v claude >/dev/null; then
   # Command passed to new-session directly: no race with shell startup.
   # Remote Control name = hostname, which is set to the container name.
   # Restarts Claude while ~/.autostart exists; afterwards drops to a shell.
+  # The conversation to continue is taken by its ID: the managed SessionStart hook
+  # writes the one Claude is in to ~/.last-session (on start, /clear and /resume;
+  # only for this Claude, marked by SANDBOX_MAIN). --continue (the newest one) is
+  # the fallback; it misses a /resume'd conversation nothing was written to yet.
+  # ~/.switch-to (written by Unbox, which then stops Claude): start right away in
+  # the conversation it names.
   # ~/.switching (held by host-access.sh while it switches the permission mode):
   # wait until it's gone (at most 60 s), then continue the last conversation.
   # SANDBOX_CONTINUE (default yes): also continue it after any other restart
@@ -27,18 +33,27 @@ if [ -f "$HOME/.autostart" ] && command -v claude >/dev/null; then
   # so a broken conversation can't keep Claude from coming up.
   tmux new-session -d -s main -c /workspace \
     'keep=; case "${SANDBOX_CONTINUE:-yes}" in [Nn]*|0|[Ff]alse|[Oo]ff) ;; *) keep=1 ;; esac
+     resume() {
+       id=$(head -c 64 "$1" 2>/dev/null | tr -d "[:space:]")
+       case $id in ""|*[!0-9a-f-]*) ;; *)
+         [ -f ~/.claude/projects/-workspace/"$id".jsonl ] && { cont="--resume $id"; return; } ;; esac
+       ls ~/.claude/projects/-workspace/*.jsonl >/dev/null 2>&1 && cont=--continue
+     }
      cont=
-     [ -n "$keep" ] && ls ~/.claude/projects/-workspace/*.jsonl >/dev/null 2>&1 && cont=--continue
+     [ -n "$keep" ] && resume ~/.last-session
      while [ -f ~/.autostart ]; do
+       [ -f ~/.switch-to ] && { resume ~/.switch-to; rm -f ~/.switch-to; }
        t=$SECONDS
-       claude $cont --dangerously-skip-permissions --remote-control "$HOSTNAME"
+       SANDBOX_MAIN=1 claude $cont --dangerously-skip-permissions --remote-control "$HOSTNAME"
        rc=$? short=$(( SECONDS - t < 30 )) cont=
-       if [ -f ~/.switching ]; then
+       if [ -f ~/.switch-to ]; then
+         echo "claude stopped to switch the conversation"
+       elif [ -f ~/.switching ]; then
          echo "claude stopped for a permission mode switch, continuing when done"
          for _ in $(seq 60); do [ -f ~/.switching ] || break; sleep 1; done
-         cont=--continue
+         resume ~/.last-session
        else
-         [ -n "$keep" ] && [ "$short" = 0 ] && cont=--continue
+         [ -n "$keep" ] && [ "$short" = 0 ] && resume ~/.last-session
          echo "claude exited ($rc), restarting in 30 s${cont:+, continuing the conversation} (rm ~/.autostart to stop)"
          sleep 30
        fi
