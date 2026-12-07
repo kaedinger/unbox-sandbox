@@ -79,15 +79,19 @@ docker run --rm --entrypoint cat "$(docker inspect -f '{{.Image}}' $C)" \
 
 ### With [Unbox](https://github.com/kaedinger/unbox) (recommended)
 
-Install Unbox, choose a share, add a sandbox, click *Install Claude*. Unbox creates the container from a Docker template, so it shows up on the Docker tab like any other.
+Install Unbox from Apps (search for **Unbox**), choose a share, add a sandbox, click *Install Claude*. Unbox downloads the image and creates the container from a Docker template, so it shows up on the Docker tab like any other.
 
-### Via Community Applications
+### Without Unbox
+
+Install the container yourself, then install Claude Code once ([First start](#first-start)).
+
+#### Via Community Applications
 
 Search for **unbox-sandbox** and click Install.
 
 For more than one sandbox, give each its own name, the same `--hostname` in *Extra Parameters* and its own folders.
 
-### Manual
+#### Manual
 
 ```bash
 NAME=sandbox ROOT=/mnt/user/claude-sandbox/sandbox
@@ -98,7 +102,7 @@ docker run -d --name $NAME --hostname $NAME \
   ghcr.io/kaedinger/unbox-sandbox:latest
 ```
 
-### First start
+#### First start
 
 Once per sandbox, in the container's console:
 

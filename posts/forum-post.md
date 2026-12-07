@@ -25,7 +25,7 @@ Claude Code in the sandbox, in bypass mode, explaining its own rules:
 
 ### Installation
 
-**With [Unbox](https://forums.unraid.net/topic/201489-plugin-unbox-a-sandboxed-claude-code-for-unraid/) (recommended):** install Unbox, add a sandbox, click **Install Claude** in its row. Unbox downloads the image and creates the container, which then shows up on the Docker tab like any other.
+**With [Unbox](https://forums.unraid.net/topic/201489-plugin-unbox-a-sandboxed-claude-code-for-unraid/) (recommended):** install Unbox from Community Applications (search for **Unbox**), add a sandbox, click **Install Claude** in its row. Unbox downloads the image and creates the container, which then shows up on the Docker tab like any other.
 
 **Via Community Applications:** search for **unbox-sandbox** and click Install. Without Unbox, Claude Code is then installed once from the container's console: three commands, see [First start](https://github.com/kaedinger/unbox-sandbox#first-start) in the README.
 
