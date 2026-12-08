@@ -47,7 +47,14 @@ Claude restarts on its own 30 seconds after it exits. With `SANDBOX_CONTINUE=yes
 
 ### Host access
 
-Optional, per sandbox: while switched on, Claude may `ssh host` and is root on the Unraid server, in manual mode (every action needs approval in Remote Control). Switched off, the firewall blocks the server again and Claude is back in bypass mode. Switching restarts only Claude, not the container; the conversation continues. A container restart switches host access off.
+Optional, per sandbox: while switched on, Claude may `ssh host` and is root on the Unraid server, in manual mode (every action needs approval in Remote Control). Permission rules, hooks and MCP servers then come only from the managed settings; whatever Claude wrote into its user or project settings doesn't apply (`SANDBOX_HOST_ACCESS_SETTINGS=all` keeps them). Switched off, the firewall blocks the server again and Claude is back in bypass mode. Switching restarts only Claude, not the container; the conversation continues. A container restart switches host access off.
+
+**We recommend not turning host access on.** Most work doesn't need it; developing Unraid plugins may. Before you do, know the risks: in bypass mode, Claude can change everything in its home and workspace, and that stays when host access is switched on.
+
+- **Approved commands may not be what they look like.** Claude can replace the programs a command uses (in `~/.local/bin`, the shell config, the workspace's scripts and Git hooks). The prompt shows `ssh host uptime`; what runs is whatever Claude put there.
+- **Files that reach the server may carry code you don't see.** A plugin (`.plg`), package (`.txz`) or script Claude wrote or copies over can do more than it says.
+
+Prompts and the managed settings don't protect against either. Switch host access on only for as long as the task needs, and only if you would also trust a person with root on your server who had worked unsupervised in that sandbox.
 
 The switch is `host-access.sh`, shipped in the image but run on the host, as root. It's taken from the sandbox's image, never from the running sandbox, and nothing in it executes files from the sandbox. Unbox runs its own copy, shipped with the plugin; by hand:
 
@@ -68,7 +75,7 @@ docker run --rm --entrypoint cat "$(docker inspect -f '{{.Image}}' $C)" \
 - **LAN exceptions** - `host:port` targets the sandbox may reach anyway, e.g. a Git server
 - **Remote Control** - work with Claude from claude.ai/code or the Claude app; the hostname is the session name
 - **Continues after restarts** - optional, with a guard against broken conversations
-- **Host access on demand** - root SSH to the server only while switched on, with prompts
+- **Host access on demand** - root SSH to the server only while switched on, with prompts (not recommended, see [Host access](#host-access))
 - **Daily backup** - memory, conversations and settings into `/backup`, no secrets
 - **Usage check** - `claude-usage` shows the 5-hour and 7-day plan usage, so long unattended work can stop cleanly
 - **Tools included** - git, gh, build-essential, Python 3, PHP with composer, jq, shellcheck, curl, rsync, ssh, tmux
@@ -123,6 +130,7 @@ Then restart the container. From then on, Claude starts with it; removing `~/.au
 | `SANDBOX_ALLOW` | *(empty)* | Space-separated LAN targets the sandbox may reach (TCP): `IPv4:port` or `IPv4/prefix:port` |
 | `SANDBOX_BLOCK` | *(empty)* | Additional IPv4 CIDRs to block, e.g. a LAN on public addresses |
 | `SANDBOX_CONTINUE` | `yes` | `yes`: continue the last conversation after a restart. `no`: a new one each time |
+| `SANDBOX_HOST_ACCESS_SETTINGS` | `managed` | While host access is on: `managed`: permission rules, hooks and MCP servers only from the managed settings. `all`: also from Claude's user and project settings |
 | `PUID` / `PGID` | `99` / `100` | Owner of the files Claude writes |
 | `USAGE_5H_MAX` / `USAGE_7D_MAX` | `85` / `95` | Percentages at which `claude-usage` says `near limit` |
 

@@ -31,7 +31,8 @@ COPY --chmod=644 managed-settings.json /etc/claude-code/managed-settings.json
 COPY --chmod=644 host-access.sh /usr/local/lib/claude-sandbox/host-access.sh
 # PATH stays system-only here (root contexts); the entrypoint adds ~/.local/bin
 # for the claude user.
-ENV PUID=99 PGID=100 SANDBOX_ALLOW="" SANDBOX_BLOCK="" SANDBOX_CONTINUE=yes
+ENV PUID=99 PGID=100 SANDBOX_ALLOW="" SANDBOX_BLOCK="" SANDBOX_CONTINUE=yes \
+    SANDBOX_HOST_ACCESS_SETTINGS=managed
 # The Unbox plugin finds every container from this image by this label.
 LABEL net.unraid.unbox.sandbox="1"
 WORKDIR /workspace
