@@ -11,7 +11,7 @@ A container in which Claude Code works unattended, without permission prompts, w
 - **Issues / feature requests:** https://github.com/kaedinger/unbox-sandbox/issues
 - **License:** GPLv2
 
-The README has the details: how it works, first start, host access, configuration.
+The README has the details: how it works, first start, host access, configuration. Please read its notes on [host access](https://github.com/kaedinger/unbox-sandbox#host-access) before you switch it on.
 
 ### Screenshots
 
@@ -40,4 +40,4 @@ Either way, the sandbox then shows up under its name at claude.ai/code.
 
 The sandbox was built so Claude Code could work on Unraid plugins unattended, on the server it develops for, without being able to touch anything else on it. It was designed and written with Claude Code, and tested on my own server.
 
-<sub>Current version when this post was written: 2026.11.30.47014</sub>
+<sub>Current version when this post was written: 2026.12.08.36660</sub>
