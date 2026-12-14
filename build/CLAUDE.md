@@ -7,8 +7,8 @@ with permission prompts off. The sandbox is the boundary; inside it you work fre
 
 - `/workspace`: your projects, one folder per project. Persistent.
 - `/home/claude`: your home (Claude Code, settings, credentials). Persistent.
-- `/backup`: daily archives of your memory, transcripts and settings, written
-  automatically. Leave it alone.
+- `/backup`: daily archives of your home (memory, transcripts, settings) and,
+  if the user switched it on, of `/workspace`, written automatically. Leave it alone.
 - No root, no sudo. You may install the tools you need yourself, without asking,
   under `~/.local` (static binaries, `python3 -m venv`, `npm --prefix`, ...); they
   persist. List each one in `~/.local/TOOLS.md` (what, where, how to update) and

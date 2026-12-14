@@ -1,36 +1,94 @@
 #!/bin/bash
-# Daily archive of what in the home is worth keeping and can't be recreated
-# (Claude's memory and transcripts, settings, histories), into /backup, where a
-# share-level backup can read it. Secrets and caches stay out: only the listed
-# paths go in. Runs as the claude user, started by start.sh; keeps the last 7.
-# Without a /backup mount it does nothing.
-# host-access.sh spares this loop and its sleep; a tar it kills is simply retried
-# an hour later.
-DIR=/backup KEEP=7
+# Daily archives into /backup, where a share-level backup can read them:
+# - home: what in the home is worth keeping and can't be recreated (Claude's memory
+#   and transcripts, settings, histories). Secrets and caches stay out: only the
+#   listed paths go in. With SANDBOX_BACKUP_SECRETS=yes: the whole home, logins and
+#   keys included, except the tools in ~/.local and caches. The archives are
+#   readable by everyone who can read the backup folder.
+# - workspace (SANDBOX_BACKUP_WORKSPACE=yes): /workspace without dependencies, build
+#   output and caches (folders named below, and any folder with a CACHEDIR.TAG).
+# Files are named <sandbox>-home-DATE.tar.gz and <sandbox>-workspace-DATE.tar.gz
+# (sandbox = the hostname, which Unbox sets to the container name). The newest
+# SANDBOX_BACKUP_KEEP (default 7) of each kind are kept; older images wrote
+# claude-home-DATE.tar.gz, which count as home archives.
+# Runs as the claude user, started by start.sh. Without a /backup mount it does
+# nothing. host-access.sh spares this loop and its sleep; a tar it kills is simply
+# retried an hour later.
+DIR=/backup
 mountpoint -q "$DIR" || { echo "backup: $DIR not mounted, no backups"; exit 0; }
 umask 022
 cd "$HOME" || exit 1
+
+NAME=${HOSTNAME:-claude}
+[[ $NAME =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || NAME=claude
+KEEP=${SANDBOX_BACKUP_KEEP:-7}
+[[ $KEEP =~ ^[1-9][0-9]{0,3}$ ]] || { echo "backup: SANDBOX_BACKUP_KEEP=$KEEP is not 1-9999, keeping 7"; KEEP=7; }
+switched_on() { case $1 in [Yy]*|1|[Tt]rue|[Oo]n) echo 1 ;; esac; }
+WORKSPACE=$(switched_on "${SANDBOX_BACKUP_WORKSPACE:-no}")
+SECRETS=$(switched_on "${SANDBOX_BACKUP_SECRETS:-no}")
+
 ITEMS=(.claude/projects .claude/history.jsonl .claude/CLAUDE.md .claude/settings.json
   .claude/skills .claude/agents .claude/commands .claude.json .bash_history)
+# Recreated by a package manager or a build; matched as a name at any depth.
+SKIP=(node_modules bower_components .venv venv __pycache__ .pytest_cache .mypy_cache .ruff_cache .tox
+  target .gradle .next .nuxt .parcel-cache .cache)
+DATE_GLOB='[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+# For whole folders: files this user can't read (only root's, written from outside)
+# are left out rather than failing the archive; dependencies, build output and caches too.
+COMMON=(--ignore-failed-read --exclude-caches)
+for i in "${SKIP[@]}"; do COMMON+=(--exclude="$i"); done
 
-backup() {
-  local out tmp have=() i rc
-  out="$DIR/claude-home-$(date +%F).tar.gz"
-  [ -e "$out" ] && return 0
-  for i in "${ITEMS[@]}"; do [ -e "$i" ] && have+=("$i"); done
-  [ ${#have[@]} -gt 0 ] || return 0
-  tmp="$DIR/.claude-home.tmp"
+# archive KIND DIR TAR-ARGS...: writes DIR/<sandbox>-KIND-<today>.tar.gz from DIR.
+archive() {
+  local kind=$1 from=$2 out tmp rc; shift 2
+  out="$DIR/$NAME-$kind-$(date +%F).tar.gz"
+  tmp="$DIR/.$NAME-$kind.tmp"
   rm -f "$tmp"
-  tar -czf "$tmp" "${have[@]}" 2>/dev/null
+  (cd "$from" && tar -czf "$tmp" "$@" 2>/dev/null)
   rc=$?
   # 1 = a file changed while being read (transcripts grow); still usable.
-  if [ "$rc" -gt 1 ]; then echo "backup: tar failed ($rc)"; rm -f "$tmp"; return 1; fi
+  if [ "$rc" -gt 1 ]; then echo "backup: $kind: tar failed ($rc)"; rm -f "$tmp"; return 1; fi
   mv "$tmp" "$out" && echo "backup: wrote $out"
-  find "$DIR" -maxdepth 1 -name 'claude-home-*.tar.gz' | sort -r | tail -n +$((KEEP + 1)) |
-    while read -r i; do rm -f "$i"; done
+}
+
+# prune KIND: keeps the newest KEEP archives of KIND, by the date in their names.
+prune() {
+  local kind=$1 f
+  {
+    find "$DIR" -maxdepth 1 -type f -name "$NAME-$kind-$DATE_GLOB.tar.gz"
+    [ "$kind" = home ] && [ "$NAME" != claude ] &&
+      find "$DIR" -maxdepth 1 -type f -name "claude-home-$DATE_GLOB.tar.gz"
+  } | while read -r f; do b=${f##*/}; echo "${b: -17:10} $f"; done |
+    sort -r | tail -n +$((KEEP + 1)) | cut -d' ' -f2- |
+    while read -r f; do rm -f "$f"; done
+}
+
+backup_home() {
+  local d have=() i
+  d=$(date +%F)
+  [ -e "$DIR/$NAME-home-$d.tar.gz" ] || [ -e "$DIR/claude-home-$d.tar.gz" ] && return 0
+  if [ -n "$SECRETS" ]; then
+    # the whole home, logins and keys included; not the tools in ~/.local (TOOLS.md
+    # says how to get them back), caches, plugin downloads Claude Code fetches again,
+    # or Claude's half-written config copies
+    archive home "$HOME" "${COMMON[@]}" --exclude=./.local --exclude=./.cache --exclude=./.npm \
+      --exclude=./.claude/cache --exclude=./.claude/plugins/marketplaces --exclude=./.claude/plugins/cache \
+      --exclude='./.claude.json.tmp.*' . && prune home
+    return
+  fi
+  for i in "${ITEMS[@]}"; do [ -e "$i" ] && have+=("$i"); done
+  [ ${#have[@]} -gt 0 ] || return 0
+  archive home "$HOME" "${have[@]}" && prune home
+}
+
+backup_workspace() {
+  [ -n "$WORKSPACE" ] && [ -d /workspace ] || return 0
+  [ -e "$DIR/$NAME-workspace-$(date +%F).tar.gz" ] && return 0
+  archive workspace /workspace "${COMMON[@]}" . && prune workspace
 }
 
 while :; do
-  backup
+  backup_home
+  backup_workspace
   sleep 3600
 done
