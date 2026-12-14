@@ -4,6 +4,11 @@ A container in which Claude Code works unattended, without permission prompts, w
 
 **You don't need to install this container yourself:** [Unbox](https://github.com/kaedinger/unbox), a plugin, creates and manages these sandboxes for you and switches host access per sandbox. The image also runs on its own, from the Docker tab.
 
+<table><tr>
+<td width="52"><img src="images/beta.svg" width="48" alt="Beta"></td>
+<td><b>New in the Unbox beta: <a href="https://github.com/kaedinger/unbox/tree/beta#unbox-customs">Unbox Customs</a> replaces host access.</b> The sandbox never reaches the server. Claude declares commands and files for it, and only what you approve runs.</td>
+</tr></table>
+
 <p align="center">
   <img src="images/header.png" alt="unbox-sandbox banner" />
 </p>
@@ -46,6 +51,11 @@ On the first start, a default rules file (`~/.claude/CLAUDE.md`) goes into the e
 Claude restarts on its own 30 seconds after it exits. With `SANDBOX_CONTINUE=yes` (default), it continues the conversation it was in after a restart (container restart, image update, reboot, crash), also one picked with `/resume`. A continued conversation that ends within 30 seconds is followed by a new one, so a broken conversation can't keep Claude from coming up.
 
 ### Host access
+
+<table><tr>
+<td width="52"><img src="images/beta.svg" width="48" alt="Beta"></td>
+<td>With the Unbox beta, host access goes through <a href="https://github.com/kaedinger/unbox/tree/beta#unbox-customs">Unbox Customs</a> instead: the firewall stays closed and only what you approve runs. What follows is host access as the image does it, for Unbox stable and for use without Unbox.</td>
+</tr></table>
 
 Optional, per sandbox: while switched on, Claude may `ssh host` and is root on the Unraid server, in manual mode (every action needs approval in Remote Control). Permission rules, hooks and MCP servers then come only from the managed settings; whatever Claude wrote into its user or project settings doesn't apply (`SANDBOX_HOST_ACCESS_SETTINGS=all` keeps them). Switched off, the firewall blocks the server again and Claude is back in bypass mode. Switching restarts only Claude, not the container; the conversation continues. A container restart switches host access off.
 
