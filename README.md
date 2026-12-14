@@ -50,7 +50,7 @@ On the first start, a default rules file (`~/.claude/CLAUDE.md`) goes into the e
 
 Once a day, the sandbox writes archives into `/backup`, as `<name>-home-DATE.tar.gz` and `<name>-workspace-DATE.tar.gz` (`<name>` is the hostname, which Unbox sets to the sandbox's name). They're written by the sandbox's own user, so they also hold the files only that user can read, which a backup of the share running as another user would miss. The archives themselves are readable by everyone who can read the backup folder.
 
-- **Home:** memory, conversations, settings and histories, without logins and keys. With `SANDBOX_BACKUP_SECRETS=yes`, the whole home, logins and keys included, except the tools in `~/.local`, caches and plugin downloads.
+- **Home:** memory, conversations, settings and histories, without secrets. With `SANDBOX_BACKUP_SECRETS=yes`, the whole home, secrets included (Claude's login, SSH keys, Git and GitHub credentials, other tokens), except the tools in `~/.local`, caches and plugin downloads.
 - **Workspace** (`SANDBOX_BACKUP_WORKSPACE=yes`): `/workspace` without dependencies, build output and caches (`node_modules`, `.venv`, `venv`, `__pycache__`, `target`, `.gradle`, `.next`, `.cache` and the like, and every folder with a `CACHEDIR.TAG`).
 - **Kept:** the newest `SANDBOX_BACKUP_KEEP` (default 7) of each kind. Archives from older images, `claude-home-DATE.tar.gz`, count as home archives.
 
@@ -94,7 +94,7 @@ docker run --rm --entrypoint cat "$(docker inspect -f '{{.Image}}' $C)" \
 - **Remote Control** - work with Claude from claude.ai/code or the Claude app; the hostname is the session name
 - **Continues after restarts** - optional, with a guard against broken conversations
 - **Host access on demand** - root SSH to the server only while switched on, with prompts (not recommended, see [Host access](#host-access))
-- **Daily backup** - memory, conversations and settings into `/backup`; optionally logins and keys, and the workspace; as many days as you like
+- **Daily backup** - memory, conversations and settings into `/backup`; optionally secrets and the workspace; as many days as you like
 - **Usage check** - `claude-usage` shows the 5-hour and 7-day plan usage, so long unattended work can stop cleanly
 - **Tools included** - git, gh, build-essential, Python 3, PHP with composer, jq, shellcheck, curl, rsync, ssh, tmux
 
@@ -150,7 +150,7 @@ Then restart the container. From then on, Claude starts with it; removing `~/.au
 | `SANDBOX_CONTINUE` | `yes` | `yes`: continue the last conversation after a restart. `no`: a new one each time |
 | `SANDBOX_HOST_ACCESS_SETTINGS` | `managed` | While host access is on: `managed`: permission rules, hooks and MCP servers only from the managed settings. `all`: also from Claude's user and project settings |
 | `SANDBOX_BACKUP_WORKSPACE` | `no` | `yes`: also a daily archive of `/workspace`, without dependencies and caches |
-| `SANDBOX_BACKUP_SECRETS` | `no` | `yes`: the home archive holds the whole home, logins and keys included (readable by everyone who can read the backup folder) |
+| `SANDBOX_BACKUP_SECRETS` | `no` | `yes`: the home archive holds the whole home, secrets included (readable by everyone who can read the backup folder) |
 | `SANDBOX_BACKUP_KEEP` | `7` | How many archives of each kind are kept |
 | `PUID` / `PGID` | `99` / `100` | Owner of the files Claude writes |
 | `USAGE_5H_MAX` / `USAGE_7D_MAX` | `85` / `95` | Percentages at which `claude-usage` says `near limit` |
